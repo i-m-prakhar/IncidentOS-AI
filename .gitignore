@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+data/*.sqlite3
+data/*.sqlite3-*
+# Commit uv.lock (do not add it here).
+.DS_Store
