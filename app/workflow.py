@@ -4,7 +4,7 @@ from uuid import uuid4
 from sqlalchemy import select
 from .storage import Ticket, Workflow, Audit, add_audit
 from .schemas import WorkflowView
-from .logic import triage_rules, investigate, optional_llm_plan
+from .logic import triage_rules, investigate, llm_plan
 from .settings import get_settings
 
 class Conflict(Exception):
@@ -45,7 +45,7 @@ class WorkflowService:
                 return {"evidence": investigate(state["title"], state["description"])}
                 
             def propose(state):
-                return {"recommendation": optional_llm_plan(state["title"], state["description"], state["evidence"])}
+                return {"recommendation": llm_plan(state["title"], state["description"], state["evidence"])}
             
             def gate(state):
                 approved = interrupt({"recommendation": state["recommendation"], "requires": "human_approval"})
@@ -67,7 +67,7 @@ class WorkflowService:
 
     def create_run(self, tenant: str, ticket_id: int):
         with self.sessions() as db:
-            ticket = db.scalar(select(ticket).where(Ticket.id == ticket_id,
+            ticket = db.scalar(select(Ticket).where(Ticket.id == ticket_id,
                                                     Ticket.tenant_id == tenant))
 
             if not ticket:
@@ -94,7 +94,7 @@ class WorkflowService:
                 else:
                     _, severity = triage_rules(title, description)
                     evidence = investigate(title, description)
-                    proposal = optional_llm_plan(title, description, evidence)
+                    proposal = llm_plan(title, description, evidence)
                 with self.sessions() as db:
                     run = db.scalar(select(Workflow).where(Workflow.id == run_id, Workflow.tenant_id == tenant))
                     run.severity = severity

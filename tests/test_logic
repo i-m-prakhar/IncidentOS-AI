@@ -1,0 +1,13 @@
+from app.logic import triage_rules, investigate, plan_action
+
+def test_triage_levels():
+    assert triage_rules("Checkout outage", "Customers cannot checkout") == ("P1", "high")
+    assert triage_rules("Slow login", "Requests time out intermittently") == ("P2", "medium")
+    assert triage_rules("Minor typo", "Text in support page has a typo") == ("P3", "low")
+
+
+def test_evidence_and_no_infrastructure_command():
+    evidence = investigate("Database timeout", "Slow database requests")
+    assert any("runbook" in item.lower() for item in evidence)
+    note = plan_action("Database timeout", "Slow database requests", evidence)
+    assert "no infrastructure changes authorized" in note
