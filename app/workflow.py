@@ -51,19 +51,17 @@ class WorkflowService:
                 approved = interrupt({"recommendation": state["recommendation"], "requires": "human_approval"})
                 return {"approved": bool(approved)}
                 
-                builder = StateGraph(GraphState)
-                builder.add_node("triage_agent", triage)
-                builder.add_node("investigation_agent", research)
-                builder.add_node("proposal", propose)
-                builder.add_node("human_approval", gate)
-                builder.add_edge(START, "triage_agent")
-                builder.add_edge("triage_agent", "investigation_agent")
-                builder.add_edge("investigation_agent", "proposal")
-                builder.add_edge("proposal", "human_approval")
-                builder.add_edge("human_approval", END)
-                self.graph = builder.compile(checkpointer=saver)
-
-
+            builder = StateGraph(GraphState)
+            builder.add_node("triage_agent", triage)
+            builder.add_node("investigation_agent", research)
+            builder.add_node("proposal", propose)
+            builder.add_node("human_approval", gate)
+            builder.add_edge(START, "triage_agent")
+            builder.add_edge("triage_agent", "investigation_agent")
+            builder.add_edge("investigation_agent", "proposal")
+            builder.add_edge("proposal", "human_approval")
+            builder.add_edge("human_approval", END)
+            self.graph = builder.compile(checkpointer=saver)
 
     def create_run(self, tenant: str, ticket_id: int):
         with self.sessions() as db:
